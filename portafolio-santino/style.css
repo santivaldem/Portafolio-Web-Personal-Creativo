@@ -1,0 +1,692 @@
+/* =========================================================
+   SANTINO VALENZUELA — "EL JUEGO"
+   Portafolio con estética retro 8-bit / plataformero.
+   Paleta y motivos originales, sin IP de terceros.
+   ========================================================= */
+
+/* ---------- TOKENS ---------- */
+:root {
+  --sky: #4FA8FF;
+  --sky-deep: #2E7BE0;
+  --ink: #171331;
+  --grass: #34C778;
+  --brick: #E2793D;
+  --coin: #FFD34E;
+  --danger: #F0473F;
+  --paper: #FFF8E7;
+
+  --font-pixel: 'Press Start 2P', cursive;
+  --font-game: 'VT323', monospace;
+
+  --container: 1180px;
+  --border-px: 4px;
+  --transition: 0.2s steps(3, end);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-game);
+  font-size: 1.35rem;
+  line-height: 1.5;
+  overflow-x: hidden;
+  image-rendering: pixelated;
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea { font-family: inherit; }
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 6vw;
+}
+
+::selection { background: var(--coin); color: var(--ink); }
+
+/* Utilidad: borde tipo "pixel art" con esquinas cortadas */
+.pixel-border {
+  border: var(--border-px) solid var(--paper);
+  box-shadow: 0 0 0 var(--border-px) var(--ink), 6px 6px 0 var(--ink);
+}
+
+/* ---------- REVEAL AL SCROLLEAR ---------- */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* =========================================================
+   HUD FIJO SUPERIOR
+   ========================================================= */
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 600;
+  background: var(--ink);
+  border-bottom: var(--border-px) solid var(--paper);
+}
+
+.hud-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 10px 4vw;
+  flex-wrap: wrap;
+}
+
+.hud-menu-btn {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 28px;
+}
+.hud-menu-btn span { height: 3px; width: 100%; background: var(--paper); }
+
+.hud-block {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+}
+.hud-label { color: var(--sky); }
+.hud-value { color: var(--coin); }
+.hud-coins i { color: var(--coin); }
+.hud-lives i { color: var(--grass); }
+
+.hud-progress-wrap { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 4px; }
+.hud-progress-track {
+  height: 14px;
+  background: #0c0a1c;
+  border: 2px solid var(--paper);
+}
+.hud-progress-fill {
+  height: 100%; width: 0%;
+  background: repeating-linear-gradient(90deg, var(--grass) 0 8px, #2aa563 8px 16px);
+  transition: width 0.15s linear;
+}
+.hud-progress-label {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  color: var(--paper);
+  opacity: 0.6;
+  letter-spacing: 0.05em;
+}
+
+.hud-nav { border-top: 2px solid var(--paper); background: #0c0a1c; }
+.hud-nav ul { display: flex; justify-content: center; gap: 1.8rem; padding: 8px 4vw; flex-wrap: wrap; }
+.nav-link {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--paper);
+  opacity: 0.65;
+  padding: 4px 2px;
+  transition: opacity var(--transition), color var(--transition);
+}
+.nav-link:hover, .nav-link.active { opacity: 1; color: var(--coin); }
+.nav-cta { color: var(--grass) !important; }
+
+/* =========================================================
+   TOAST DE LOGROS
+   ========================================================= */
+.achievement-toast {
+  position: fixed;
+  top: 96px; right: -400px;
+  z-index: 700;
+  display: flex; align-items: center; gap: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border-px) solid var(--ink);
+  box-shadow: 6px 6px 0 var(--coin);
+  padding: 12px 18px;
+  max-width: 320px;
+  transition: right 0.4s steps(6, end);
+}
+.achievement-toast.show { right: 20px; }
+.achievement-toast i { font-size: 1.6rem; color: var(--coin); flex-shrink: 0; }
+.ach-title { font-family: var(--font-pixel); font-size: 0.55rem; color: var(--sky-deep); margin-bottom: 4px; }
+.ach-desc { font-family: var(--font-game); font-size: 1.1rem; line-height: 1.2; }
+
+/* =========================================================
+   LEVEL GENERICS
+   ========================================================= */
+.level {
+  position: relative;
+  padding: 170px 0 100px;
+  overflow: hidden;
+  border-bottom: var(--border-px) solid var(--ink);
+}
+
+.stage-tag {
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  color: var(--coin);
+  margin-bottom: 1.2rem;
+  letter-spacing: 0.03em;
+}
+
+.section-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(1.3rem, 3vw, 2.1rem);
+  line-height: 1.5;
+  margin-bottom: 1.6rem;
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.35);
+}
+
+.section-sub {
+  font-size: 1.4rem;
+  max-width: 68ch;
+  margin-bottom: 2.6rem;
+  opacity: 0.9;
+}
+
+.mini-heading {
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  color: var(--sky);
+  margin-bottom: 1rem;
+  letter-spacing: 0.03em;
+}
+.mini-heading-lg { font-size: 0.85rem; margin-top: 3rem; }
+.mini-heading-lg:first-of-type { margin-top: 0.5rem; }
+
+/* =========================================================
+   WORLD 1-1 · HERO
+   ========================================================= */
+.level-1 {
+  background: linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%);
+  color: var(--ink);
+  padding-bottom: 220px;
+}
+
+.clouds {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.9) 40%, transparent 42%) ,
+    radial-gradient(circle, rgba(255,255,255,0.9) 40%, transparent 42%),
+    radial-gradient(circle, rgba(255,255,255,0.9) 40%, transparent 42%);
+  background-size: 140px 80px, 200px 100px, 160px 90px;
+  background-position: 8% 15%, 70% 8%, 45% 25%;
+  background-repeat: no-repeat;
+  opacity: 0.7;
+  animation: drift 40s linear infinite;
+}
+@keyframes drift {
+  from { background-position: 8% 15%, 70% 8%, 45% 25%; }
+  to { background-position: -20% 15%, 40% 8%, 5% 25%; }
+}
+
+.hero-inner {
+  display: flex; align-items: flex-start; gap: 3.5rem;
+  flex-wrap: wrap;
+  position: relative; z-index: 2;
+}
+
+.title-block { flex: 1.3; min-width: 300px; }
+
+.game-title {
+  font-family: var(--font-pixel);
+  line-height: 1.35;
+  font-size: clamp(1.5rem, 4.4vw, 2.6rem);
+}
+.title-line { display: block; color: var(--paper); text-shadow: 4px 4px 0 var(--ink); }
+.title-line.outline { color: var(--coin); text-shadow: 4px 4px 0 var(--ink); }
+
+.subtitle-blink {
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  color: var(--ink);
+  margin-top: 1.4rem;
+  animation: blink 1.4s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0.3; } }
+
+.dialogue-box {
+  margin-top: 2rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border-px) solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.3);
+  padding: 1.2rem 1.4rem;
+  position: relative;
+  font-size: 1.35rem;
+  min-height: 4.6em;
+}
+.dialogue-box-static { min-height: unset; font-size: 1.3rem; }
+.dialogue-box-static p { margin-bottom: 1rem; }
+.dialogue-box-static p:last-child { margin-bottom: 0; }
+.dialogue-arrow {
+  position: absolute; bottom: 8px; right: 14px;
+  font-family: var(--font-pixel);
+  animation: blink 0.8s step-end infinite;
+}
+
+.start-actions { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+
+.btn-pixel {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+  padding: 16px 22px;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border-px) solid var(--ink);
+  box-shadow: 5px 5px 0 rgba(0,0,0,0.35);
+  transition: transform 0.1s steps(2,end), box-shadow 0.1s steps(2,end);
+}
+.btn-pixel:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 rgba(0,0,0,0.35); }
+.btn-pixel-primary { background: var(--coin); }
+.btn-block { width: 100%; justify-content: center; }
+
+/* --- tarjeta de personaje --- */
+.character-card {
+  flex: 0.85; min-width: 270px;
+  background: var(--ink);
+  color: var(--paper);
+  border: var(--border-px) solid var(--paper);
+  box-shadow: 8px 8px 0 rgba(0,0,0,0.35);
+  padding: 1.4rem;
+  position: relative;
+  z-index: 3;
+}
+.card-header {
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  color: var(--coin);
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.portrait-frame {
+  position: relative;
+  width: 100%; aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 3px solid var(--paper);
+}
+.portrait-img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.corner { position: absolute; width: 14px; height: 14px; border: 3px solid var(--coin); }
+.corner.tl { top: -3px; left: -3px; border-right: none; border-bottom: none; }
+.corner.tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
+.corner.bl { bottom: -3px; left: -3px; border-right: none; border-top: none; }
+.corner.br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
+
+.card-name { font-family: var(--font-pixel); font-size: 0.9rem; text-align: center; margin-top: 1rem; color: var(--paper); }
+.card-class { font-family: var(--font-pixel); font-size: 0.5rem; text-align: center; margin-top: 0.5rem; color: var(--sky); }
+
+.stat-list { margin-top: 1.4rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.stat-name { font-family: var(--font-pixel); font-size: 0.5rem; display: block; margin-bottom: 4px; color: var(--paper); }
+.stat-bar { display: block; height: 12px; background: #0c0a1c; border: 2px solid var(--paper); }
+.stat-fill {
+  display: block; height: 100%; width: 0%;
+  background: repeating-linear-gradient(90deg, var(--grass) 0 6px, #2aa563 6px 12px);
+  transition: width 1.2s steps(20, end);
+}
+
+/* --- mapa de mundo / navegación visual --- */
+.world-map {
+  position: relative; z-index: 3;
+  margin-top: 70px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+.world-map-track {
+  display: flex; align-items: center;
+  gap: 0;
+  min-width: 640px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 1.4rem 2rem;
+  background: rgba(23,19,49,0.55);
+  border: 3px solid var(--ink);
+}
+.world-node {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  color: var(--paper);
+  transition: transform var(--transition);
+}
+.world-node .node-icon {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink); border: 3px solid var(--paper);
+  font-size: 1.1rem;
+}
+.world-node .node-label { font-family: var(--font-pixel); font-size: 0.55rem; }
+.world-node:hover { transform: translateY(-4px); }
+.world-node.active .node-icon { background: var(--coin); border-color: var(--ink); color: var(--ink); }
+.world-node.active .node-label { color: var(--coin); }
+.node-path { width: 42px; height: 4px; background: var(--paper); flex-shrink: 0; }
+
+/* =========================================================
+   WORLD 1-2 · PERFIL
+   ========================================================= */
+.level-2 { background: #241f4a; }
+
+.about-grid { display: flex; gap: 3rem; flex-wrap: wrap; margin-bottom: 3rem; }
+.about-grid .dialogue-box-static { flex: 1.4; min-width: 280px; }
+
+.perk-list { flex: 1; min-width: 240px; display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+.perk-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 1.2rem;
+  border: 2px solid var(--paper);
+  padding: 8px 14px;
+  background: var(--ink);
+}
+.perk-chip i { color: var(--coin); }
+
+.about-lower { display: flex; gap: 3rem; flex-wrap: wrap; }
+.lang-panel, .interest-panel { flex: 1; min-width: 260px; }
+
+.lang-table { width: 100%; border-collapse: collapse; font-size: 1.2rem; }
+.lang-table th {
+  text-align: left; padding: 8px 10px;
+  font-family: var(--font-pixel); font-size: 0.55rem;
+  color: var(--sky);
+  border-bottom: 2px solid var(--paper);
+}
+.lang-table td { padding: 10px; border-bottom: 1px dashed rgba(255,248,231,0.3); }
+.level-badge { font-size: 1.1rem; }
+.level-native { color: var(--coin); }
+.level-basic { color: var(--sky); }
+
+.interest-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 1.2rem; }
+.interest-list li i { color: var(--grass); width: 20px; text-align: center; }
+
+/* =========================================================
+   WORLD 1-3 · PROGRESO (CV)
+   ========================================================= */
+.level-3 { background: #2c1f47; }
+
+.quest-columns { display: flex; gap: 3.5rem; flex-wrap: wrap; }
+.quest-col { flex: 1; min-width: 300px; }
+.cv-col-title {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  margin-bottom: 1.8rem;
+  color: var(--coin);
+}
+
+.quest-path { display: flex; flex-direction: column; gap: 1.6rem; }
+.quest-node { display: flex; gap: 1rem; align-items: flex-start; }
+.quest-marker {
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  color: var(--coin);
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  border: 2px solid var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink);
+}
+.quest-card {
+  flex: 1;
+  background: rgba(23,19,49,0.6);
+  border: 2px solid var(--paper);
+  padding: 1rem 1.2rem;
+}
+.quest-status {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  color: var(--sky);
+}
+.quest-status.status-done { color: var(--grass); }
+.quest-card h4 { font-size: 1.35rem; margin-top: 0.5rem; font-family: var(--font-game); }
+.quest-card p { font-size: 1.15rem; opacity: 0.85; margin-top: 0.4rem; }
+.mini-list { margin-top: 0.5rem; }
+.mini-list li { font-size: 1.1rem; opacity: 0.85; padding-left: 16px; position: relative; }
+.mini-list li::before { content: '»'; position: absolute; left: 0; color: var(--coin); }
+
+/* =========================================================
+   WORLD 1-4 · INVENTARIO (HABILIDADES)
+   ========================================================= */
+.level-4 { background: #1c2b47; }
+
+.xp-bars { display: flex; flex-direction: column; gap: 1.3rem; }
+.xp-head { display: flex; justify-content: space-between; font-size: 1.2rem; margin-bottom: 6px; }
+.xp-pct { font-family: var(--font-pixel); font-size: 0.55rem; color: var(--coin); }
+.xp-track { height: 16px; background: #0c0a1c; border: 2px solid var(--paper); }
+.xp-fill {
+  height: 100%; width: 0%;
+  background: repeating-linear-gradient(90deg, var(--sky) 0 8px, #2f7fd6 8px 16px);
+  transition: width 1.3s steps(16, end);
+}
+
+.item-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+.item-slot {
+  flex: 1 1 120px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: rgba(23,19,49,0.6);
+  border: 2px solid var(--paper);
+  padding: 1.2rem 0.8rem;
+  font-size: 0.95rem;
+  transition: transform var(--transition), background var(--transition);
+}
+.item-slot i { font-size: 1.9rem; }
+.item-slot:hover { transform: translateY(-4px); background: var(--ink); }
+
+.passive-skills { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.soft-chip {
+  padding: 8px 16px;
+  background: rgba(23,19,49,0.6);
+  border: 2px solid var(--paper);
+  font-size: 1.15rem;
+  transition: background var(--transition), color var(--transition);
+}
+.soft-chip:hover { background: var(--coin); color: var(--ink); }
+
+/* =========================================================
+   WORLD 1-5 · JEFES (PROYECTOS)
+   ========================================================= */
+.level-5 { background: #3a1620; }
+
+.boss-grid { display: flex; flex-wrap: wrap; gap: 1.8rem; }
+.boss-card {
+  flex: 1 1 260px;
+  background: rgba(23,19,49,0.75);
+  border: 3px solid var(--paper);
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+  display: flex; flex-direction: column;
+  transition: transform var(--transition);
+}
+.boss-card:hover { transform: translateY(-6px); }
+
+.boss-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 1.4rem;
+  font-size: 2rem;
+  color: var(--paper);
+}
+.boss-num { font-family: var(--font-pixel); font-size: 0.6rem; }
+.boss-1 { background: linear-gradient(135deg, var(--danger), #8a201b); }
+.boss-2 { background: linear-gradient(135deg, var(--sky-deep), #1c4c8a); }
+.boss-3 { background: linear-gradient(135deg, var(--grass), #1c7a4a); }
+.boss-4 { background: linear-gradient(135deg, var(--brick), #8a4a1c); }
+
+.boss-body { padding: 1.4rem; display: flex; flex-direction: column; gap: 0.9rem; flex: 1; }
+.boss-body h3 { font-family: var(--font-pixel); font-size: 0.85rem; line-height: 1.4; }
+
+.boss-hp span { font-family: var(--font-pixel); font-size: 0.5rem; color: var(--coin); display: block; margin-bottom: 4px; }
+.hp-track { height: 14px; background: #0c0a1c; border: 2px solid var(--paper); }
+.hp-fill {
+  height: 100%; width: 0%;
+  background: repeating-linear-gradient(90deg, var(--danger) 0 6px, #a52822 6px 12px);
+  transition: width 1.2s steps(14, end);
+}
+
+.boss-body p { font-size: 1.15rem; opacity: 0.85; flex: 1; }
+.boss-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.boss-tags span {
+  font-family: var(--font-pixel); font-size: 0.45rem;
+  background: var(--ink); border: 1px solid var(--paper);
+  padding: 5px 8px;
+}
+.boss-links { display: flex; gap: 1.2rem; margin-top: 0.4rem; }
+.boss-links a { font-size: 1.1rem; display: flex; align-items: center; gap: 6px; }
+.boss-links a:hover { color: var(--coin); }
+
+/* =========================================================
+   WORLD 1-6 · JEFE FINAL (QUIZ INTERACTIVO)
+   ========================================================= */
+.level-6.boss-level { background: #2a0e14; }
+
+.boss-fight {
+  max-width: 720px;
+  background: rgba(23,19,49,0.75);
+  border: var(--border-px) solid var(--paper);
+  box-shadow: 8px 8px 0 rgba(0,0,0,0.4);
+  padding: 1.8rem;
+}
+
+.boss-fight-hud { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
+.boss-portrait {
+  width: 60px; height: 60px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--danger); border: 3px solid var(--paper);
+  font-size: 1.8rem; color: var(--paper);
+}
+.boss-fight-info { flex: 1; min-width: 200px; }
+.boss-fight-name { font-family: var(--font-pixel); font-size: 0.65rem; color: var(--paper); display: block; margin-bottom: 6px; }
+.boss-fight-hp-track { height: 18px; }
+.boss-fight-hp { transition: width 0.5s steps(10, end); }
+.boss-fight-hp-label { font-family: var(--font-pixel); font-size: 0.5rem; color: var(--coin); display: block; margin-top: 4px; }
+.quiz-counter { font-family: var(--font-pixel); font-size: 0.55rem; color: var(--sky); }
+
+.quiz-panel {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  padding: 1.6rem;
+}
+.quiz-question { font-family: var(--font-game); font-size: 1.5rem; margin-bottom: 1.2rem; line-height: 1.35; }
+.quiz-options { display: flex; flex-direction: column; gap: 0.7rem; }
+.quiz-option {
+  display: block; width: 100%; text-align: left;
+  font-family: var(--font-game); font-size: 1.25rem;
+  padding: 12px 16px;
+  background: var(--sky);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  cursor: pointer;
+  transition: transform var(--transition), background var(--transition);
+}
+.quiz-option:hover:not(:disabled) { transform: translate(2px, 2px); background: #7fbfff; }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.correct { background: var(--grass); }
+.quiz-option.wrong { background: var(--danger); color: var(--paper); }
+
+.quiz-feedback { font-family: var(--font-pixel); font-size: 0.65rem; margin-top: 1rem; min-height: 1.4em; }
+.quiz-feedback.is-correct { color: #1c7a4a; }
+.quiz-feedback.is-wrong { color: var(--danger); }
+.quiz-next { margin-top: 1.2rem; }
+
+.quiz-victory { text-align: center; padding: 2rem 1rem; }
+.victory-title { font-family: var(--font-pixel); font-size: 1.1rem; color: var(--coin); margin-bottom: 1rem; }
+.victory-desc { font-size: 1.3rem; margin-bottom: 1rem; }
+.victory-bonus { font-family: var(--font-pixel); font-size: 0.7rem; color: var(--grass); margin-bottom: 1.6rem; }
+.quiz-victory .btn-pixel { margin: 0.4rem; }
+
+/* =========================================================
+   WORLD 1-7 · GUARDAR (CONTACTO)
+   ========================================================= */
+.level-7 { background: #17331f; border-bottom: none; }
+
+.contact-grid { display: flex; gap: 3.5rem; flex-wrap: wrap; }
+.contact-info { flex: 1; min-width: 280px; }
+.contact-list { margin-top: 1.8rem; display: flex; flex-direction: column; gap: 1rem; }
+.contact-list li { display: flex; align-items: center; gap: 14px; font-size: 1.25rem; }
+.contact-list i {
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink); border: 2px solid var(--paper);
+  color: var(--coin);
+  flex-shrink: 0;
+}
+.contact-list a:hover { color: var(--coin); }
+
+.contact-form {
+  flex: 1; min-width: 300px;
+  background: var(--ink);
+  border: var(--border-px) solid var(--paper);
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+  padding: 1.8rem;
+  display: flex; flex-direction: column; gap: 1.2rem;
+}
+.form-header { font-family: var(--font-pixel); font-size: 0.75rem; color: var(--coin); text-align: center; margin-bottom: 0.6rem; }
+.form-row { display: flex; flex-direction: column; gap: 6px; }
+.form-row label { font-family: var(--font-pixel); font-size: 0.5rem; color: var(--sky); }
+.form-row input, .form-row textarea {
+  background: #0c0a1c;
+  border: 2px solid var(--paper);
+  padding: 10px 12px;
+  color: var(--paper);
+  font-size: 1.15rem;
+  resize: vertical;
+}
+.form-row input:focus, .form-row textarea:focus { outline: none; border-color: var(--coin); }
+.form-row.error input, .form-row.error textarea { border-color: var(--danger); }
+.error-msg { font-size: 0.95rem; color: var(--danger); min-height: 1.2em; }
+
+.form-success {
+  display: none; text-align: center;
+  font-size: 1.1rem; color: var(--grass);
+  border: 2px dashed var(--grass);
+  padding: 10px;
+}
+.form-success.show { display: block; }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.site-footer { background: #0c0a1c; padding: 3rem 0; }
+.footer-inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.credits-title { font-family: var(--font-pixel); font-size: 0.75rem; color: var(--coin); margin-bottom: 1rem; }
+.footer-name { font-family: var(--font-pixel); font-size: 0.7rem; }
+.footer-meta, .footer-legend { font-size: 1.1rem; opacity: 0.75; }
+.footer-legend { color: var(--coin); opacity: 1; margin-top: 4px; font-family: var(--font-pixel); font-size: 0.5rem; letter-spacing: 0.02em; }
+
+.to-top {
+  position: fixed; right: 20px; bottom: 20px; z-index: 500;
+  width: 46px; height: 46px;
+  background: var(--coin); color: var(--ink);
+  border: 3px solid var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+  transition: transform var(--transition);
+}
+.to-top:hover { transform: translateY(-4px); }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 900px) {
+  .hero-inner { flex-direction: column; }
+  .quest-columns, .about-grid, .about-lower, .contact-grid { flex-direction: column; }
+}
+
+@media (max-width: 760px) {
+  .hud-nav { display: none; position: fixed; top: 84px; left: 0; right: 0; background: var(--ink); z-index: 599; }
+  .hud-nav.open { display: block; }
+  .hud-nav ul { flex-direction: column; align-items: center; padding: 1.2rem; gap: 1rem; }
+  .hud-menu-btn { display: flex; }
+  .hud-progress-wrap { order: 5; flex-basis: 100%; }
+
+  .level { padding-top: 200px; }
+  body { font-size: 1.2rem; }
+  .world-map-track { min-width: 560px; }
+}
+
+@media (max-width: 480px) {
+  .hud-inner { gap: 0.8rem; }
+  .character-card { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

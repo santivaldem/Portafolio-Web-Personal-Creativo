@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANTINO VALENZUELA — El Juego</title>
+<meta name="description" content="Portafolio interactivo de Santino Valenzuela: técnico en informática y barbero, presentado como un videojuego retro por niveles.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== HUD FIJO ===================== -->
+<div class="hud" id="hud">
+  <div class="hud-inner">
+    <button class="hud-menu-btn" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="hud-block hud-world">
+      <span class="hud-label">MUNDO</span>
+      <span class="hud-value" id="worldValue">1-1</span>
+    </div>
+
+    <div class="hud-progress-wrap">
+      <div class="hud-progress-track">
+        <div class="hud-progress-fill" id="hudProgressFill"></div>
+      </div>
+      <span class="hud-progress-label">PROGRESO DE PARTIDA</span>
+    </div>
+
+    <div class="hud-block hud-coins">
+      <i class="fa-solid fa-coins"></i>
+      <span class="hud-value" id="coinValue">000</span>
+    </div>
+
+    <div class="hud-block hud-lives">
+      <i class="fa-solid fa-user-astronaut"></i>
+      <span class="hud-value">x1</span>
+    </div>
+  </div>
+
+  <nav class="hud-nav" id="nav">
+    <ul>
+      <li><a href="#inicio" class="nav-link" data-world="1-1">1-1 · Inicio</a></li>
+      <li><a href="#sobre-mi" class="nav-link" data-world="1-2">1-2 · Perfil</a></li>
+      <li><a href="#cv" class="nav-link" data-world="1-3">1-3 · Progreso</a></li>
+      <li><a href="#habilidades" class="nav-link" data-world="1-4">1-4 · Inventario</a></li>
+      <li><a href="#proyectos" class="nav-link" data-world="1-5">1-5 · Jefes</a></li>
+      <li><a href="#jefe-final" class="nav-link" data-world="1-6">1-6 · Jefe Final</a></li>
+      <li><a href="#contacto" class="nav-link nav-cta" data-world="1-7">1-7 · Guardar</a></li>
+    </ul>
+  </nav>
+</div>
+
+<!-- ===================== TOAST DE LOGROS ===================== -->
+<div class="achievement-toast" id="achievementToast">
+  <i class="fa-solid fa-trophy"></i>
+  <div>
+    <p class="ach-title">LOGRO DESBLOQUEADO</p>
+    <p class="ach-desc" id="achievementText"></p>
+  </div>
+</div>
+
+<main>
+
+  <!-- ===================== WORLD 1-1 · HERO / SELECCIÓN DE PERSONAJE ===================== -->
+  <section class="level level-1" id="inicio" data-world="1-1" data-world-name="INICIO">
+    <div class="clouds" aria-hidden="true"></div>
+    <div class="container level-inner hero-inner">
+
+      <div class="title-block">
+        <p class="stage-tag">FASE 1-1 · INICIO</p>
+        <h1 class="game-title">
+          <span class="title-line">SANTINO</span>
+          <span class="title-line outline">VALENZUELA</span>
+        </h1>
+        <p class="subtitle-blink">▸ TÉCNICO EN INFORMÁTICA &amp; BARBERO ▸</p>
+
+        <div class="dialogue-box">
+          <p id="dialogueText"></p>
+          <span class="dialogue-arrow">▾</span>
+        </div>
+
+        <div class="start-actions">
+          <a href="#sobre-mi" class="btn-pixel btn-pixel-primary">PRESIONA START ▶</a>
+          <a href="#contacto" class="btn-pixel">CONTACTO</a>
+        </div>
+      </div>
+
+      <div class="character-card">
+        <div class="card-header">JUGADOR 1</div>
+        <div class="portrait-frame">
+          <img src="assets/santino.jpg" alt="Foto de Santino Valenzuela" class="portrait-img">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+        </div>
+        <div class="card-name">SANTINO V.</div>
+        <div class="card-class">CLASE: TÉCNICO / BARBERO</div>
+
+        <ul class="stat-list">
+          <li>
+            <span class="stat-name">DISCIPLINA</span>
+            <span class="stat-bar"><span class="stat-fill" data-level="90"></span></span>
+          </li>
+          <li>
+            <span class="stat-name">ATENCIÓN AL CLIENTE</span>
+            <span class="stat-bar"><span class="stat-fill" data-level="85"></span></span>
+          </li>
+          <li>
+            <span class="stat-name">APRENDIZAJE</span>
+            <span class="stat-bar"><span class="stat-fill" data-level="88"></span></span>
+          </li>
+          <li>
+            <span class="stat-name">TRABAJO EN EQUIPO</span>
+            <span class="stat-bar"><span class="stat-fill" data-level="80"></span></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Mapa de mundo / navegación visual -->
+    <div class="world-map" aria-label="Mapa de niveles">
+      <div class="world-map-track">
+        <button class="world-node active" data-target="#inicio">
+          <span class="node-icon"><i class="fa-solid fa-flag"></i></span><span class="node-label">1-1</span>
+        </button>
+        <span class="node-path"></span>
+        <button class="world-node" data-target="#sobre-mi">
+          <span class="node-icon"><i class="fa-solid fa-user"></i></span><span class="node-label">1-2</span>
+        </button>
+        <span class="node-path"></span>
+        <button class="world-node" data-target="#cv">
+          <span class="node-icon"><i class="fa-solid fa-scroll"></i></span><span class="node-label">1-3</span>
+        </button>
+        <span class="node-path"></span>
+        <button class="world-node" data-target="#habilidades">
+          <span class="node-icon"><i class="fa-solid fa-box"></i></span><span class="node-label">1-4</span>
+        </button>
+        <span class="node-path"></span>
+        <button class="world-node" data-target="#proyectos">
+          <span class="node-icon"><i class="fa-solid fa-dragon"></i></span><span class="node-label">1-5</span>
+        </button>
+        <span class="node-path"></span>
+        <button class="world-node" data-target="#jefe-final">
+          <span class="node-icon"><i class="fa-solid fa-skull"></i></span><span class="node-label">1-6</span>
+        </button>
+        <span class="node-path"></span>
+        <button class="world-node" data-target="#contacto">
+          <span class="node-icon"><i class="fa-solid fa-floppy-disk"></i></span><span class="node-label">1-7</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WORLD 1-2 · PERFIL ===================== -->
+  <section class="level level-2" id="sobre-mi" data-world="1-2" data-world-name="PERFIL DE PERSONAJE">
+    <div class="container level-inner">
+      <p class="stage-tag">FASE 1-2 · PERFIL DE PERSONAJE</p>
+      <h2 class="section-title">¿QUIÉN ES ESTE JUGADOR?</h2>
+
+      <div class="about-grid">
+        <article class="dialogue-box dialogue-box-static">
+          <p>
+            Soy estudiante de secundaria técnica con orientación en <strong>Técnico en Informática
+            Profesional y Personal</strong>, cursando 7° año en el Colegio Técnico Doctor Ernesto Guevara.
+            Tengo conocimientos en soporte técnico, mantenimiento de computadoras y resolución de
+            problemas informáticos.
+          </p>
+          <p>
+            Me caracterizo por mi disciplina, responsabilidad y aprendizaje rápido. Cuento además con
+            experiencia en atención al cliente y en compra y venta, y con mi oficio de barbero — un
+            trabajo que, como programar, exige precisión y buen pulso.
+          </p>
+        </article>
+
+        <div class="perk-list">
+          <h3 class="mini-heading">PERKS ACTIVOS</h3>
+          <span class="perk-chip"><i class="fa-solid fa-user-check"></i> Disciplina</span>
+          <span class="perk-chip"><i class="fa-solid fa-bolt"></i> Aprendizaje rápido</span>
+          <span class="perk-chip"><i class="fa-solid fa-comments"></i> Atención al cliente</span>
+          <span class="perk-chip"><i class="fa-solid fa-scale-balanced"></i> Responsabilidad</span>
+        </div>
+      </div>
+
+      <div class="about-lower">
+        <div class="lang-panel">
+          <h3 class="mini-heading">IDIOMAS EQUIPADOS</h3>
+          <table class="lang-table">
+            <thead>
+              <tr><th>Idioma</th><th>Nivel</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Español</td>
+                <td><span class="level-badge level-native">★★★★★ Nativo</span></td>
+              </tr>
+              <tr>
+                <td>Inglés</td>
+                <td><span class="level-badge level-basic">★★☆☆☆ Básico</span> <small>(lectura técnica)</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="interest-panel">
+          <h3 class="mini-heading">MISIONES SECUNDARIAS · ÁREAS DE INTERÉS</h3>
+          <ul class="interest-list">
+            <li><i class="fa-solid fa-code"></i> Programación básica y desarrollo web</li>
+            <li><i class="fa-solid fa-brain"></i> Inteligencia artificial y automatización</li>
+            <li><i class="fa-solid fa-film"></i> Edición de video</li>
+            <li><i class="fa-brands fa-bitcoin"></i> Criptomonedas</li>
+            <li><i class="fa-solid fa-store"></i> Emprendimiento digital</li>
+            <li><i class="fa-solid fa-shirt"></i> Marca de ropa propia</li>
+            <li><i class="fa-solid fa-dumbbell"></i> Deporte y alto rendimiento</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WORLD 1-3 · PROGRESO (CV) ===================== -->
+  <section class="level level-3" id="cv" data-world="1-3" data-world-name="MAPA DE PROGRESO">
+    <div class="container level-inner">
+      <p class="stage-tag">FASE 1-3 · MAPA DE PROGRESO</p>
+      <h2 class="section-title">FORMACIÓN &amp; EXPERIENCIA</h2>
+
+      <div class="quest-columns">
+
+        <div class="quest-col">
+          <h3 class="cv-col-title"><i class="fa-solid fa-graduation-cap"></i> ÁRBOL DE FORMACIÓN</h3>
+          <ol class="quest-path">
+            <li class="quest-node">
+              <span class="quest-marker">①</span>
+              <div class="quest-card">
+                <span class="quest-status">EN CURSO</span>
+                <h4>Técnico en Informática Profesional y Personal</h4>
+                <p>Colegio Técnico Doctor Ernesto Guevara — 7° año.</p>
+              </div>
+            </li>
+            <li class="quest-node">
+              <span class="quest-marker">②</span>
+              <div class="quest-card">
+                <span class="quest-status status-done">COMPLETADA</span>
+                <h4>Curso de Barbería y Peluquería</h4>
+                <p>Duración: 3 meses. Corte, diseño de fade y atención al cliente.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="quest-col">
+          <h3 class="cv-col-title"><i class="fa-solid fa-briefcase"></i> HISTORIAL DE MISIONES</h3>
+          <ol class="quest-path">
+            <li class="quest-node">
+              <span class="quest-marker">①</span>
+              <div class="quest-card">
+                <span class="quest-status status-done">1 AÑO</span>
+                <h4>Barbero independiente</h4>
+                <ul class="mini-list">
+                  <li>Atención directa a clientes</li>
+                  <li>Comunicación efectiva</li>
+                  <li>Organización de turnos</li>
+                </ul>
+              </div>
+            </li>
+            <li class="quest-node">
+              <span class="quest-marker">②</span>
+              <div class="quest-card">
+                <span class="quest-status status-done">INFORMAL</span>
+                <h4>Soporte técnico informático</h4>
+                <ul class="mini-list">
+                  <li>Instalación de programas y SO</li>
+                  <li>Mantenimiento básico de PC</li>
+                  <li>Resolución de problemas comunes</li>
+                </ul>
+              </div>
+            </li>
+            <li class="quest-node">
+              <span class="quest-marker">③</span>
+              <div class="quest-card">
+                <span class="quest-status status-done">INDEPENDIENTE</span>
+                <h4>Compra y venta</h4>
+                <ul class="mini-list">
+                  <li>Compra y reventa de productos</li>
+                  <li>Evaluación de oportunidades</li>
+                  <li>Negociación con clientes</li>
+                </ul>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WORLD 1-4 · INVENTARIO (HABILIDADES) ===================== -->
+  <section class="level level-4" id="habilidades" data-world="1-4" data-world-name="INVENTARIO">
+    <div class="container level-inner">
+      <p class="stage-tag">FASE 1-4 · INVENTARIO</p>
+      <h2 class="section-title">HABILIDADES &amp; OBJETOS</h2>
+
+      <h3 class="mini-heading mini-heading-lg">BARRAS DE EXPERIENCIA (XP)</h3>
+      <div class="xp-bars">
+        <div class="xp-bar" data-level="70">
+          <div class="xp-head"><span>Soporte técnico informático</span><span class="xp-pct">LV 70</span></div>
+          <div class="xp-track"><div class="xp-fill"></div></div>
+        </div>
+        <div class="xp-bar" data-level="55">
+          <div class="xp-head"><span>Armado y mantenimiento de PC</span><span class="xp-pct">LV 55</span></div>
+          <div class="xp-track"><div class="xp-fill"></div></div>
+        </div>
+        <div class="xp-bar" data-level="60">
+          <div class="xp-head"><span>Diagnóstico hardware/software</span><span class="xp-pct">LV 60</span></div>
+          <div class="xp-track"><div class="xp-fill"></div></div>
+        </div>
+        <div class="xp-bar" data-level="45">
+          <div class="xp-head"><span>Eliminación de virus y malware</span><span class="xp-pct">LV 45</span></div>
+          <div class="xp-track"><div class="xp-fill"></div></div>
+        </div>
+        <div class="xp-bar" data-level="40">
+          <div class="xp-head"><span>Desarrollo web básico (HTML/JS)</span><span class="xp-pct">LV 40</span></div>
+          <div class="xp-track"><div class="xp-fill"></div></div>
+        </div>
+        <div class="xp-bar" data-level="35">
+          <div class="xp-head"><span>Programación básica en Python</span><span class="xp-pct">LV 35</span></div>
+          <div class="xp-track"><div class="xp-fill"></div></div>
+        </div>
+        <div class="xp-bar" data-level="30">
+          <div class="xp-head"><span>Bases de datos (MySQL)</span><span class="xp-pct">LV 30</span></div>
+          <div class="xp-track"><div class="xp-fill"></div></div>
+        </div>
+      </div>
+
+      <h3 class="mini-heading mini-heading-lg">OBJETOS EQUIPADOS · HERRAMIENTAS</h3>
+      <div class="item-grid">
+        <div class="item-slot"><i class="devicon-windows8-original colored"></i><span>Windows</span></div>
+        <div class="item-slot"><i class="devicon-linux-plain"></i><span>Linux</span></div>
+        <div class="item-slot"><i class="devicon-vscode-plain colored"></i><span>VS Code</span></div>
+        <div class="item-slot"><i class="devicon-html5-plain colored"></i><span>HTML5</span></div>
+        <div class="item-slot"><i class="devicon-css3-plain colored"></i><span>CSS3</span></div>
+        <div class="item-slot"><i class="devicon-javascript-plain colored"></i><span>JavaScript</span></div>
+        <div class="item-slot"><i class="devicon-python-plain colored"></i><span>Python</span></div>
+        <div class="item-slot"><i class="devicon-mysql-plain colored"></i><span>MySQL</span></div>
+        <div class="item-slot"><i class="fa-solid fa-file-word" style="color:#5b9cff"></i><span>Word</span></div>
+        <div class="item-slot"><i class="fa-solid fa-file-excel" style="color:#34c778"></i><span>Excel</span></div>
+        <div class="item-slot"><i class="fa-brands fa-google-drive" style="color:#ffd34e"></i><span>Drive</span></div>
+        <div class="item-slot"><i class="fa-solid fa-clapperboard" style="color:#e2793d"></i><span>Video</span></div>
+      </div>
+
+      <h3 class="mini-heading mini-heading-lg">HABILIDADES PASIVAS</h3>
+      <div class="passive-skills">
+        <span class="soft-chip">Atención al cliente</span>
+        <span class="soft-chip">Comunicación efectiva</span>
+        <span class="soft-chip">Disciplina y constancia</span>
+        <span class="soft-chip">Responsabilidad</span>
+        <span class="soft-chip">Trabajo en equipo</span>
+        <span class="soft-chip">Aprendizaje rápido</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WORLD 1-5 · BATALLAS DE JEFE (PROYECTOS) ===================== -->
+  <section class="level level-5" id="proyectos" data-world="1-5" data-world-name="ARENA DE JEFES">
+    <div class="container level-inner">
+      <p class="stage-tag">FASE 1-5 · ARENA DE JEFES</p>
+      <h2 class="section-title">PROYECTOS — BATALLAS DE JEFE</h2>
+      <p class="section-sub">Cuatro desafíos superados durante la cursada de Programación. Cada uno combina mis dos mundos: tecnología y barbería.</p>
+
+      <div class="boss-grid">
+
+        <article class="boss-card">
+          <div class="boss-header boss-1">
+            <i class="fa-solid fa-scissors"></i>
+            <span class="boss-num">JEFE 01</span>
+          </div>
+          <div class="boss-body">
+            <h3>Sistema de Turnos — Barbería</h3>
+            <div class="boss-hp"><span>DIFICULTAD</span><div class="hp-track"><div class="hp-fill" data-hp="60"></div></div></div>
+            <p>Landing page con menú de servicios, galería de cortes y formulario de reserva.</p>
+            <div class="boss-tags"><span>HTML</span><span>CSS</span><span>Flexbox</span></div>
+            <div class="boss-links">
+              <a href="#"><i class="fa-brands fa-github"></i> Repo</a>
+              <a href="#"><i class="fa-solid fa-arrow-up-right-from-square"></i> Demo</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="boss-card">
+          <div class="boss-header boss-2">
+            <i class="fa-solid fa-gamepad"></i>
+            <span class="boss-num">JEFE 02</span>
+          </div>
+          <div class="boss-body">
+            <h3>Este Portafolio</h3>
+            <div class="boss-hp"><span>DIFICULTAD</span><div class="hp-track"><div class="hp-fill" data-hp="85"></div></div></div>
+            <p>El sitio en el que estás jugando ahora mismo: HTML semántico, Flexbox y JavaScript puro.</p>
+            <div class="boss-tags"><span>HTML</span><span>CSS</span><span>JS</span></div>
+            <div class="boss-links">
+              <a href="#"><i class="fa-brands fa-github"></i> Repo</a>
+              <a href="#inicio"><i class="fa-solid fa-arrow-up-right-from-square"></i> Estás aquí</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="boss-card">
+          <div class="boss-header boss-3">
+            <i class="fa-solid fa-robot"></i>
+            <span class="boss-num">JEFE 03</span>
+          </div>
+          <div class="boss-body">
+            <h3>Bot de Recordatorios con IA</h3>
+            <div class="boss-hp"><span>DIFICULTAD</span><div class="hp-track"><div class="hp-fill" data-hp="70"></div></div></div>
+            <p>Automatización simulada que envía recordatorios de turnos y responde preguntas frecuentes.</p>
+            <div class="boss-tags"><span>Python</span><span>Automatización</span></div>
+            <div class="boss-links">
+              <a href="#"><i class="fa-brands fa-github"></i> Repo</a>
+              <a href="#"><i class="fa-solid fa-arrow-up-right-from-square"></i> Demo</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="boss-card">
+          <div class="boss-header boss-4">
+            <i class="fa-solid fa-shirt"></i>
+            <span class="boss-num">JEFE 04</span>
+          </div>
+          <div class="boss-body">
+            <h3>Tienda Online de Indumentaria</h3>
+            <div class="boss-hp"><span>DIFICULTAD</span><div class="hp-track"><div class="hp-fill" data-hp="50"></div></div></div>
+            <p>Catálogo simulado para una futura marca de ropa propia, con grilla responsive.</p>
+            <div class="boss-tags"><span>HTML</span><span>CSS</span><span>Bootstrap</span></div>
+            <div class="boss-links">
+              <a href="#"><i class="fa-brands fa-github"></i> Repo</a>
+              <a href="#"><i class="fa-solid fa-arrow-up-right-from-square"></i> Demo</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WORLD 1-6 · JEFE FINAL (QUIZ INTERACTIVO) ===================== -->
+  <section class="level level-6 boss-level" id="jefe-final" data-world="1-6" data-world-name="JEFE FINAL">
+    <div class="container level-inner">
+      <p class="stage-tag">FASE 1-6 · JEFE FINAL</p>
+      <h2 class="section-title">GUARDIÁN DEL CV</h2>
+      <p class="section-sub">Antes de guardar la partida, tenés que derrotarlo. Respondé bien las preguntas sobre este personaje para bajarle la vida. ¡Suerte!</p>
+
+      <div class="boss-fight" id="bossFight">
+
+        <div class="boss-fight-hud">
+          <div class="boss-portrait"><i class="fa-solid fa-user-shield"></i></div>
+          <div class="boss-fight-info">
+            <span class="boss-fight-name">GUARDIÁN DEL CV</span>
+            <div class="hp-track boss-fight-hp-track">
+              <div class="hp-fill boss-fight-hp" id="bossHpFill" style="width:100%"></div>
+            </div>
+            <span class="boss-fight-hp-label" id="bossHpLabel">HP 100%</span>
+          </div>
+          <span class="quiz-counter" id="quizCounter">PREGUNTA 1/5</span>
+        </div>
+
+        <div class="quiz-panel" id="quizPanel">
+          <p class="quiz-question" id="quizQuestion"></p>
+          <div class="quiz-options" id="quizOptions"></div>
+          <p class="quiz-feedback" id="quizFeedback"></p>
+          <button class="btn-pixel btn-pixel-primary quiz-next" id="quizNext" style="display:none;">SIGUIENTE ▶</button>
+        </div>
+
+        <div class="quiz-victory" id="quizVictory" style="display:none;">
+          <p class="victory-title">🏆 ¡JEFE DERROTADO!</p>
+          <p class="victory-desc" id="victoryDesc"></p>
+          <p class="victory-bonus">+250 MONEDAS DE BONUS</p>
+          <a href="#contacto" class="btn-pixel btn-pixel-primary">IR AL PUNTO DE GUARDADO ▶</a>
+          <button class="btn-pixel" id="quizRestart">JUGAR DE NUEVO</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WORLD 1-7 · GUARDAR PARTIDA (CONTACTO) ===================== -->
+  <section class="level level-7" id="contacto" data-world="1-7" data-world-name="PUNTO DE GUARDADO">
+    <div class="container level-inner contact-grid">
+
+      <div class="contact-info">
+        <p class="stage-tag">FASE 1-7 · PUNTO DE GUARDADO</p>
+        <h2 class="section-title">¡LLEGASTE A LA META! 🏁</h2>
+        <p class="section-sub">
+          Completaste el recorrido. Si querés seguir la partida conmigo — soporte técnico, un turno
+          para un fade, o simplemente conectar — dejá tu mensaje.
+        </p>
+
+        <ul class="contact-list">
+          <li>
+            <i class="fa-solid fa-envelope"></i>
+            <a href="mailto:santyy5678z@gmail.com">santyy5678z@gmail.com</a>
+          </li>
+          <li>
+            <i class="fa-brands fa-whatsapp"></i>
+            <a href="https://wa.me/542964628142" target="_blank" rel="noopener">+54 2964 62-8142</a>
+          </li>
+          <li>
+            <i class="fa-brands fa-linkedin"></i>
+            <a href="https://www.linkedin.com/in/santy-valenzuela-48b0173ba?trk=contact-info" target="_blank" rel="noopener">linkedin.com/in/santy-valenzuela</a>
+          </li>
+          <li>
+            <i class="fa-brands fa-instagram"></i>
+            <a href="https://www.instagram.com/santyyvalenzuela" target="_blank" rel="noopener">@santyyvalenzuela</a>
+          </li>
+          <li>
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Tierra del Fuego, Argentina</span>
+          </li>
+        </ul>
+      </div>
+
+      <form class="contact-form" id="contactForm" novalidate>
+        <div class="form-header">GUARDAR PARTIDA</div>
+        <div class="form-row">
+          <label for="name">NOMBRE</label>
+          <input type="text" id="name" name="name" placeholder="Tu nombre" required>
+          <span class="error-msg" data-for="name"></span>
+        </div>
+        <div class="form-row">
+          <label for="email">EMAIL</label>
+          <input type="email" id="email" name="email" placeholder="tu@email.com" required>
+          <span class="error-msg" data-for="email"></span>
+        </div>
+        <div class="form-row">
+          <label for="message">MENSAJE</label>
+          <textarea id="message" name="message" rows="5" placeholder="Contame en qué te puedo ayudar..." required></textarea>
+          <span class="error-msg" data-for="message"></span>
+        </div>
+        <button type="submit" class="btn-pixel btn-pixel-primary btn-block">
+          GUARDAR Y ENVIAR ▶
+        </button>
+        <p class="form-success" id="formSuccess">¡PARTIDA GUARDADA! Gracias, te responderé a la brevedad.</p>
+      </form>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== FOOTER / CRÉDITOS ===================== -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="credits-title">— FIN DEL JUEGO —</p>
+    <p class="footer-name">Santino Valenzuela</p>
+    <p class="footer-meta">Técnico en Informática Profesional y Personal · 7° año · 2026</p>
+    <p class="footer-legend">Desarrollado por Santino Valenzuela — Programación VI</p>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Volver arriba"><i class="fa-solid fa-arrow-up"></i></button>
+
+<script src="script.js"></script>
+</body>
+</html>
